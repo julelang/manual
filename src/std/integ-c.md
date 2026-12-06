@@ -10,10 +10,6 @@ This package contains low-level implementations and is under the terms of the [U
 
 ## Index
 
-[fn Malloc\(size: uint\): \*unsafe](#malloc)\
-[fn Calloc\(size: uint, n: uint\): \*unsafe](#calloc)\
-[fn Realloc\(mut ptr: \*unsafe, size: uint\): \*unsafe](#realloc)\
-[fn Free\(mut ptr: \*unsafe\)](#free)\
 [type ConstChar](#constchar)\
 [type Char](#char)\
 [type Wchar](#wchar)\
@@ -52,38 +48,6 @@ This package contains low-level implementations and is under the terms of the [U
 [type Ptrdiff](#ptrdiff)
 
 
-
-## Malloc
-```jule
-fn Malloc(size: uint): *unsafe
-```
-Allocates size bytes of memory\. Memory does not initialize\. Returns pointer to allocation if success, nil if not\.
-
-This function is part of the C\-style memory management\. It might be very dangerous\.
-
-## Calloc
-```jule
-fn Calloc(size: uint, n: uint): *unsafe
-```
-Allocates n elements of size bytes each, all initialized to zero\. Returns pointer to allocation if success, nil if not\.
-
-This function is part of the C\-style memory management\. It can be very dangerous\.
-
-## Realloc
-```jule
-fn Realloc(mut ptr: *unsafe, size: uint): *unsafe
-```
-Re\-allocates the previously allocated block in ptr, making the new block size bytes long\. Returns pointer to allocation if success, nil if not\.
-
-This function is part of the C\-style memory management\. It can be very dangerous\.
-
-## Free
-```jule
-fn Free(mut ptr: *unsafe)
-```
-Free a block allocated by malloc, realloc or calloc\. ptr is not set as nil by function, therefore ptr is dangling after free\. Set ptr as nil after free for more safety\.
-
-This function is part of the C\-style memory management\. It can be very dangerous\.
 
 ## ConstChar
 ```jule
