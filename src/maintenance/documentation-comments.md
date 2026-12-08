@@ -114,3 +114,15 @@ const Foo = "foo"
 const Bar = "bar" // Optional special inline comment for Bar.
 const Baz = "baz" // Optional special inline comment for Baz.
 ```
+
+## Writing Package Doc Comments
+
+Package documentation uses `///` and is placed at the top when documenting a package. Package documentation comments across different files, inside function bodies, or in any other location are recognized and merged. However, the idiomatic and recommended approach for juledoc is to group package documentation comments together in a single file at the very top of that file. Other placements are undefined; for example, how package documentation comments in different files, inside function bodies, or wedged between standard doc comments are merged or how they affect other documentation is undefined.
+
+For example:
+```jule
+/// This is a package documentation comment.
+/// This is the second line.
+///
+/// This is a package documentation comment as well.
+```
