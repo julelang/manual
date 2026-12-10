@@ -1,7 +1,6 @@
 # std/intrinsic
 
-Package for the compiler intrinsics.
-
+Package for the compiler intrinsics\.
 ::: v-pre
 
 ## Index
