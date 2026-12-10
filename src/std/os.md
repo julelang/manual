@@ -1,14 +1,14 @@
 # std/os
 
-The `std/os` package provides high-level, safe functions for interacting with the operating system. I/O components such as File are not thread-safe and should be used with caution.
+The \`std/os\` package provides high\-level, safe functions for interacting with the operating system\. I/O components such as File are not thread\-safe and should be used with caution\.
 
-<details>
-<summary>Idiomatic Use of Cmd</summary>
+\*\*Idiomatic Use of Cmd\*\*
 
-The `Cmd` is a structure that allows you to execute commands on the operating system. The following examples work on all UNIX-like platforms where the `ls` command is available.
+The \`Cmd\` is a structure that allows you to execute commands on the operating system\. The following examples work on all UNIX\-like platforms where the \`ls\` command is available\.
 
 A simple example:
-```jule
+
+```
 use "std/os"
 
 fn main() {
@@ -17,12 +17,13 @@ fn main() {
 	cmd.Run()!
 }
 ```
-The example code above, runs `ls -l` with main process's standard output. So child process's output will be written to parent's output. The `Stdout` method sets command's child process's stdout handle to input, which is `os::Stdout`. If handles are nil, `Cmd` will be assign child process's handles to DevNull.
+The example code above, runs \`ls \-l\` with main process&#39;s standard output\. So child process&#39;s output will be written to parent&#39;s output\. The \`Stdout\` method sets command&#39;s child process&#39;s stdout handle to input, which is \`os::Stdout\`\. If handles are nil, \`Cmd\` will be assign child process&#39;s handles to DevNull\.
 
-If you want to redirect the output to a pipe, it is recommended to use the methods provided by `Cmd` for the relevant handle.
+If you want to redirect the output to a pipe, it is recommended to use the methods provided by \`Cmd\` for the relevant handle\.
 
 A simple example:
-```jule
+
+```
 use "std/io"
 use "std/os"
 
@@ -35,10 +36,11 @@ fn main() {
 	println(string(data))
 }
 ```
-The example code above creates a pipe for stdout using the `StdoutPipe` method and obtains it as an `io::ReadCloser`. The `Wait` call will release the created pipes after the child process completed. If you do not use `Wait`, resources may leak.
+The example code above creates a pipe for stdout using the \`StdoutPipe\` method and obtains it as an \`io::ReadCloser\`\. The \`Wait\` call will release the created pipes after the child process completed\. If you do not use \`Wait\`, resources may leak\.
 
 If you want to redirect a different pipe;
-```jule
+
+```
 use "std/io"
 use "std/os"
 
@@ -53,10 +55,7 @@ fn main() {
 	println(string(data))
 }
 ```
-The example above creates a pipe using the `Pipe` function and assigns the writer pipe to `Stdout`, passing it to the child process. After executing the child process with `Run`, it closes the writer pipe. This step is crucial because the `Cmd` structure does not release resources provided by third parties, so they must be manually closed. Finally, the output is read, and the reader pipe is also closed. Functionally, this is equivalent to using `StdoutPipe`.
-
-</details>
-
+The example above creates a pipe using the \`Pipe\` function and assigns the writer pipe to \`Stdout\`, passing it to the child process\. After executing the child process with \`Run\`, it closes the writer pipe\. This step is crucial because the \`Cmd\` structure does not release resources provided by third parties, so they must be manually closed\. Finally, the output is read, and the reader pipe is also closed\. Functionally, this is equivalent to using \`StdoutPipe\`\.
 ::: v-pre
 
 ## Index
