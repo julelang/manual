@@ -1,9 +1,8 @@
-# std/net
+# std/net/url
 
-Package url parses URLs and implements query escaping.
+Package url parses URLs and implements query escaping\.
 
-See RFC 3986. This package generally follows RFC 3986, except where it deviates for compatibility reasons.
-
+See RFC 3986\. This package generally follows RFC 3986, except where it deviates for compatibility reasons\.
 ::: v-pre
 
 ## Index
