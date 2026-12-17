@@ -12,6 +12,19 @@ Optimizations are enabled with options in the build command.
 Some optimizations (including production compilation) may affect numerical computation results. For example, floating-point arithmetic results may differ at different optimization levels due to optimized FMA expressions, etc. For numerical algorithms, it is recommended that tests be written for specific optimizations. Otherwise, tests with different optimizations may fail.
 :::
 
+## What an Optimization May and May Not Do
+
+An optimization may only change speed and code size. It must not change what your program does.
+This includes the panics your program raises: an optimized build panics at the same point, with the same message, as the unoptimized build.
+
+- Every operand of an expression is still evaluated, in the same order and the same number of times.
+- A safety check (bounds check, nil check, type assertion check) is removed only if the compiler can prove that it can never fail on any execution path that reaches it. If it cannot prove this, the check stays.
+- Optimizations never rewrite arithmetic or boolean expressions with algebraic identities such as `x * 1`, `x - x`, `x == x` or `x && false`. These are not valid in general (NaN, signed zero, overflow, panicking or side-effecting operands) and the backend compiler already handles the valid cases.
+
+::: info
+Some flags exist only for compatibility. Their optimizations were removed because they could not be made fully safe or gave no benefit over the backend compiler. These flags are still accepted by the compiler and are still part of `--opt L1` and `--opt L2`, but they do nothing. They are listed in [Compatibility Flags](#compatibility-flags-no-op).
+:::
+
 ## Always Enabled Optimizations
 
 Some optimizations may be enabled by default and it may not be possible to disable them. These optimizations are mostly things that will not affect you if they are turned on even when you want to turn off all optimizations for your debugging.
@@ -44,8 +57,6 @@ It reduces copying operations whenever possible.
 
 - Once proven safe, it reduces the cost of copying in range iterations. Having immutability is very effective to have this optimization.
 - Refers to data instead of copying when using lvalue in match statements.
-- Converts empty string comparisons to length-is-zero checking.
-- Avoids making literal wrapper for strings when strings compared with literals.
 
 ---
 
@@ -53,7 +64,7 @@ It reduces copying operations whenever possible.
 Enables special optimizations for dead code.\
 It eliminates dead (unused / unreachable) codes from object code.
 
-- Eliminates dead globals.
+- Eliminates dead globals. A global is removed only if it has no initializer or its initializer is a constant. A global with a non-constant initializer is always kept, because its initializer runs at start-up and may have side effects.
 - Eliminates dead functions.
 - Eliminates dead structures (including strict type alias structures). <div class="warning-badge">experimental</div>
 - Eliminates dead methods of living structures. <div class="warning-badge">experimental</div>
@@ -65,13 +76,6 @@ It eliminates dead (unused / unreachable) codes from object code.
 
 ---
 
-`--opt-append` \
-Enables special optimizations for built-in `append` function.
-
-- It prevents the allocating and destruction of a new slice by adding slice literals element-by-element if append used at single assignment statement.
-
----
-
 `--opt-len` \
 Enables special optimizations for built-in `len` function.
 
@@ -80,30 +84,21 @@ Enables special optimizations for built-in `len` function.
 
 ---
 
-`--opt-math` \
-Enables special optimizations for mathematical operations.
-
-- Skips the divide-by-zero check for division when operand is constant.
-- Skips the divide-by-zero check for modulo when operand is constant.
-- Converts multiplications to bit shifting if possible. Good conditions for this optimization: operands are integer, multiplier is constant and power of 2.
-- Converts modulo by 2 expressions to equivalent bitwise operation.
-- Eliminates neutral binary expressions such as such as addition/subtraction with the constant-zero.
-- Eliminates runtime overflow checking for binary shifting expressions if right operand is constant.
-- Eliminates cost of the `x^0`, `0^x`, `x|0`, or `0|x` computations. It will be simplified to `x` expression.
-- Eliminates cost of the `x&0`, `0&x` computations. It will be simplified to `0` expression.
-- Simplifies expressions such as `x+x` to `x<<1` if possible.
-- Simplifies expressions such as `x-x` to `0` if possible.
-
----
-
 `--opt-access` \
 Enables special optimizations for memory accessing.
 
 - Skips safety checks such as boundary checking if accessed to array via constant index expression.
 - Removes the cost of boundary checking of expressions like `array[i&(len(array)-1)]` for arrays whose length is power of two.
-- If in a range iteration the iterated variable referred to by a immutable index variable is indexed, it is optimized as direct access and the cost of safety measures such as boundary checking is bypassed. <div class="warning-badge">experimental</div>
-- If it can be understood that the index value used in any indexing process is within the boundaries, it removes the cost of boundary checking. <div class="warning-badge">experimental</div>
-- If it can be understood that the smart pointer or reference pointer is not nil, it removes the cost of nil dereferencing. <div class="warning-badge">experimental</div>
+- Removes the cost of boundary checking of an indexing expression if the compiler can prove that the index is within the bounds on every execution path (bounds check elimination). <div class="warning-badge">experimental</div>
+  - Works for arrays, slices and strings. Typical proven cases: loops such as `for i := 0; i < len(s); i++`, range iterations, indexes guarded by a comparison with `len`, constant offsets such as `s[i+1]` under `i+1 < len(s)`, and indexes masked or reduced with `&`, `%`, `>>`.
+  - The analysis follows the control flow of the function (conditions, loops, early returns, `break` and `continue`) and keeps track of integer ranges, relations between values and the lengths of local slices and strings. It takes integer width and signedness into account, so wrap-around of integer arithmetic is never assumed away.
+  - A length or index loaded from memory (struct field, pointer target, global, map value, parameter of unknown length) is trusted only until the next operation that may modify memory, such as a function call, a closure call, a write through a pointer, or `unsafe` code. After that point the check stays.
+  - Only indexing is optimized. The bounds checks of slicing expressions (`s[a:b]`) are always kept.
+- If it can be understood that the smart pointer or reference pointer is not nil, it removes the cost of nil dereferencing. This part is only active if `--opt-ptr` is enabled as well. See `--opt-ptr`. <div class="warning-badge">experimental</div>
+
+::: info
+If a function contains a `defer` statement, the compiler is conservative with it: the deferred code runs when the scope containing it ends, so facts that were true before it are not trusted afterwards. For nil checks the function is not analyzed at all, so its nil checks stay. In bounds checking the deferred code itself is not analyzed, and the checks that depend on state it may change stay.
+:::
 
 ---
 
@@ -118,18 +113,12 @@ Enables special optimizations for inlining.
 Enables special optimizations for pointers.
 
 - Simplifies immediate pointer dereferencings. For example, if the address of the variable `x` is accessed immediately after its pointer is obtained, it directly simplifies it to `x`. This optimization can be useful in eliminating the cost of expressions used to break immutability with Unsafe Jule.
-
----
-
-`--opt-cond` \
-Enables special optimizations for conditional expressions and structures.
-
-- Removes unreachable if-else chain cases such as having constant false expressions. Applied for if-else chains, and match-cases.
-- Remove unnecessary trailing cases that comes after constant true case. Applied for if-else chains, and match-cases.
-- Removes condition eval overhead of constant true cases. Applied for if-else chains, and match-cases.
-- Avoids using wrapper for strings if string compared with literal.
-- Eliminates and simplifies predictable boolean expressions. Such as `if (x || true)` will be handled as `if (true)` or `if (x && false)` will be handled as `if (false)`.
-- Eliminates predictable comparison expressions. Such as `if (x > x)` will be handles ad `if (false)` or `if (x == x)` will be handled as `if (true)`.
+- Together with `--opt-access`: removes the nil check of a smart pointer or reference pointer dereference if the compiler can prove that the pointer is not nil on every execution path (nil check elimination). <div class="warning-badge">experimental</div>
+  - Smart pointers: `p.field`, `*p`, receivers, and fields reached through them. The proof comes from allocation (`new(T)`, `&T{...}`), from conditions such as `if p != nil`, or from an earlier successful dereference of the same pointer with nothing that could have changed it in between.
+  - Reference pointers (`&p: *T`, including the `*self` receiver): the proof comes from the initializer (for example `mut &p := &x` is known to be non-nil), from conditions, and from earlier successful dereferences. An assignment such as `p = nil` is tracked. A reference pointer whose address is taken with `&p` stays optimizable until something that may write through that address happens: a function call, `unsafe` code, a write through a pointer or a captured variable. At that point the old fact is dropped and the next dereference keeps its check.
+  - A fact is dropped by anything that may modify the pointer: assignment, a function call, `unsafe` code, a write through another pointer, or capturing the variable in a closure. Variables passed by mutable reference or whose address is stored somewhere the compiler cannot follow are not analyzed.
+  - Nil checks in functions that contain `defer` are never removed.
+  - Method calls on a `&T` receiver and nil checks of function values, trait values, maps and channels are not affected.
 
 ---
 
@@ -137,35 +126,17 @@ Enables special optimizations for conditional expressions and structures.
 Enables special optimizations for string operations.
 
 - Converts string comparison with empty literal to `len(s) == 0` check.
-- Erases relevant ranges of string's itself instead of making allocation for substring and assignment if string gets assignment with substring from itself.
-- Eliminates neutral binary expressions such as concatenation with the empty string.
-- Optimizes allocations of the string concatenations if possible.
-- Optimizes string and bytes conversions of binary expressions such as `string([]byte) == string([]byte)`.
-- Optimizes `string([]byte)` and `string([]rune)` casting expressions to `string` literal when all slice values are constant.
+- Avoids making literal wrapper for strings when strings compared with literals.
+- Erases relevant ranges of string's itself instead of making allocation for substring and assignment if string gets assignment with substring from itself. Map elements are excluded.
+- Optimizes allocations of the string concatenations if possible. A chain of `+` allocates once.
+- Optimizes string and bytes conversions of binary expressions such as `string([]byte) == string([]byte)`. The bytes are used as a view only when nothing can change them before the comparison ends.
 
 ---
 
 `--opt-slice` \
 Enables special optimizations for slice operations.
 
-- Erases relevant ranges of slice's itself instead of making allocation for subslice and assignment if slice gets assignment with subslice from itself.
-
----
-
-`--opt-array` \
-Enables special optimizations for array operations.
-
-- Simplifies zero-length array comparisons (such as `x == y`) to `true`.
-
----
-
-`--opt-assign`\
-Enables special optimizations for assignments.
-
-It's will not check deeply whether expressions are same. So if you want take advantage of this optimization, keep simple your assignments.
-
-- Removes self assignments such as `a = a` or `a, b = a, b`.
-- Optimize swap assignments such as `a, b = b, a`.
+- Erases relevant ranges of slice's itself instead of making allocation for subslice and assignment if slice gets assignment with subslice from itself. Map elements are excluded.
 
 ---
 
@@ -189,7 +160,12 @@ Enables special optimizations for iterations.
 `--opt-dynamic`\
 Enables special optimizations for dynamic programming features.
 
-- If it can be understood that the `<any>` is the type `x` and not nil, it removes the cost of not-nil and type compatibility checking for type assertion expressions with type `t`. <div class="warning-badge">experimental</div>
+- If it can be proven that a type assertion `x.(T)` always succeeds, it removes the cost of not-nil and type compatibility checking of that assertion. <div class="warning-badge">experimental</div>
+  - The proof is based on the control flow of the function: the interface value must have been created from exactly the asserted type on every path that reaches the assertion (for example `a := any(5); a.(int)`, or a branch where every path assigns an `int`).
+  - Only plain local variables of interface type (`any`, type enums, traits) that nobody else can reach are tracked. If the variable is captured by a closure, its address is taken, it is the receiver of a method call, a field, a global, a parameter, a `range` variable or a value loaded from memory or returned by a call, the check stays.
+  - Conditions are not used as evidence: `x != nil` and `match type` do not make a later assertion provable. In branches and loops a fact survives only if every path that reaches the assertion carries the same fact.
+  - The operand is still evaluated exactly once, and an assertion that can fail still panics with the same message and location. The two-value form `v, ok := x.(T)` and `match type` never panic and are not affected.
+  - Assertions inside deferred scopes keep their checks.
 
 ---
 
@@ -212,7 +188,7 @@ Set optimization level to `<level>`.
 The optimization levels are as follows:
 
 - `L0`: The default optimization level: no special optimizations.
-- `L1`: passes all `L0` flags with `--opt-zcopy`, `--opt-zappend`, `--opt-copy`, `--opt-deadcode`, `--opt-append`, `--opt-math`, `--opt-access`, `--opt-inline`, `--opt-ptr`, `--opt-cond`, `--opt-string`, `--opt-slice`, `--opt-assign`, `--opt-iter`, `--opt-dynamic`, `--opt-array`, `--opt-len`
+- `L1`: passes all `L0` flags with `--opt-zcopy`, `--opt-zappend`, `--opt-copy`, `--opt-deadcode`, `--opt-access`, `--opt-inline`, `--opt-ptr`, `--opt-string`, `--opt-slice`, `--opt-iter`, `--opt-dynamic`, `--opt-len`
 - `L2`: passes all `L1` flags with `--opt-std-strings`
 
 ## Production Compilation
