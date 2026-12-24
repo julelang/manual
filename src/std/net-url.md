@@ -16,7 +16,7 @@ See RFC 3986\. This package generally follows RFC 3986, except where it deviates
 [fn Parse\(rawURL: string\)\!: &amp;URL](#parse)\
 [fn ParseRequestURI\(rawURL: string\)\!: &amp;URL](#parserequesturi)\
 [fn ParseQuery\(query: string\)\!: Values](#parsequery)\
-[fn JoinPath\(base: string, elem: \.\.\.string\)\!: string](#joinpath)\
+[fn JoinPath\(base: string, mut elem: \.\.\.string\)\!: string](#joinpath)\
 [struct Error](#error)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn String\(\*self\): string](#string)\
 [type EscapeError](#escapeerror)\
@@ -37,7 +37,7 @@ See RFC 3986\. This package generally follows RFC 3986, except where it deviates
 &nbsp;&nbsp;&nbsp;&nbsp;[fn RequestURI\(\*self\): string](#requesturi)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn Hostname\(\*self\): string](#hostname)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn Port\(\*self\): string](#port)\
-&nbsp;&nbsp;&nbsp;&nbsp;[fn JoinPath\(mut \*self, elem: \.\.\.string\): &amp;URL](#joinpath-1)\
+&nbsp;&nbsp;&nbsp;&nbsp;[fn JoinPath\(mut \*self, mut elem: \.\.\.string\)\!: &amp;URL](#joinpath-1)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn String\(\*self\): string](#string-4)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn Redacted\(\*self\): string](#redacted)\
 [type Values](#values)\
@@ -114,7 +114,7 @@ Query is expected to be a list of key=value settings separated by ampersands\. A
 
 ## JoinPath
 ```jule
-fn JoinPath(base: string, elem: ...string)!: string
+fn JoinPath(base: string, mut elem: ...string)!: string
 ```
 Returns a \[URL\] string with the provided path elements joined to the existing path of base and the resulting path cleaned of any \./ or \.\./ elements\.
 
@@ -280,7 +280,7 @@ If self\.Host doesn&#39;t contain a valid numeric port, returns an empty string\
 
 ### JoinPath
 ```jule
-fn JoinPath(mut *self, elem: ...string): &URL
+fn JoinPath(mut *self, mut elem: ...string)!: &URL
 ```
 Returns a new \[URL\] with the provided path elements joined to any existing path and the resulting path cleaned of any \./ or \.\./ elements\. Any sequences of multiple / characters will be reduced to a single /\.
 
