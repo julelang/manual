@@ -64,7 +64,8 @@ The given capacity must always be >= 0.
 Otherwise, it will result in a panic.
 If the capacity is equal to 0, the channel will be created as unbuffered.
 :::
-In the example code above, the `c` is the buffered channel for the `int` type with `20` buffer capacity.
+In the example code above, the `c` is the buffered channel for the `int` type with at least `20` buffer capacity.
+The capacity is a kind of hint, a minimum limit but runtime may allocate more than that.
 
 A buffered channel can store data up to its capacity in advance.
 If the capacity is not full, send operations do not block the program's execution, and the sent data is stored in the buffer.
@@ -273,7 +274,7 @@ The built-in cap function returns capacity of the channel. If the channel is unb
 Example:
 ```jule
 mut ch := make(chan int, 90)
-println(cap(ch)) // 90
+println(cap(ch)) // >= 90
 ch = make(chan int)
 println(cap(ch)) // 0
 ch = nil
