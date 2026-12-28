@@ -36,7 +36,6 @@
 &nbsp;&nbsp;&nbsp;&nbsp;[fn IsF64\(\*self\): bool](#isf64)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn IsCmplx128\(\*self\): bool](#iscmplx128)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn IsNil\(\*self\): bool](#isnil)\
-&nbsp;&nbsp;&nbsp;&nbsp;[fn AreSameTypes\(\*self, x: Const\): bool](#aresametypes)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn LAND\(\*self, x: Const\): bool](#land)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn LOR\(\*self, x: Const\): bool](#lor)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn EQL\(\*self, x: Const\): bool](#eql)\
@@ -252,12 +251,6 @@ Reports whether data is 128\-bit floating\-point complex\.
 fn IsNil(*self): bool
 ```
 Reports whether data is nil\.
-
-### AreSameTypes
-```jule
-fn AreSameTypes(*self, x: Const): bool
-```
-Reports whether self and x has same type\.
 
 ### LAND
 ```jule
