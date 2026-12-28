@@ -112,7 +112,7 @@ Dynamic decoding will always decode using dynamic types;
 If you use Value as destination type, it may store any JSON value,
 and the type will be determined dynamically based on the JSON value.
 ```
-Decode cannot handle cyclic data structures and will enforce a strict nesting limit\. Passing cyclic structures or data exceeding 256 nested levels will throw an error to prevent recursive call stack overflow and system crashes\.
+Decode cannot handle cyclic data structures and will enforce a strict nesting limit\. Passing cyclic structures or data exceeding 128 nested levels will throw an error to prevent recursive call stack overflow and system crashes\.
 
 Supported trait implementations by higher\-to\-lower precedence \(having methods without implementing the trait is valid\):<br>
 ```
@@ -179,7 +179,7 @@ Smart Pointers:
 	If smart pointer is nil, encode as null JSON value.
 	Otherwise, will encode dereferenced value.
 ```
-Encode cannot handle cyclic data structures and will enforce a strict nesting limit\. Passing cyclic structures or data exceeding 256 nested levels will throw an error to prevent recursive call stack overflow and system crashes\.
+Encode cannot handle cyclic data structures and will enforce a strict nesting limit\. Passing cyclic structures or data exceeding 128 nested levels will throw an error to prevent recursive call stack overflow and system crashes\.
 
 Supported trait implementations by higher\-to\-lower precedence \(having methods without implementing the trait is valid\):<br>
 ```
