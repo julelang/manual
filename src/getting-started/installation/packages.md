@@ -15,6 +15,7 @@ If you see a maintainer with the `✔` mark, it means they are officially recogn
 | [lareii](https://github.com/lareii)             | ✔       | Homebrew: `jule`, `julefmt`, `juledoc`                                     |
 | [koi](https://koi.rip)                          | ✔       | Nixpkgs, AUR: `jule`, `julefmt`, `juledoc`                                 |
 | [sebaguardian](https://github.com/sebaguardian) |         | Nixpkgs:      `jule`, `julefmt`, `juledoc`                                 |
+| [EchoPouet](https://github.com/EchoPouet)       |         | Conda:                              `jule`                                 |
 
 ::: warning
 Still, keep in mind that these packages are not official packages. Jule maintainers do not accept any responsibility and does not ensure any update promises. For any issue, please contact the package maintainers.
