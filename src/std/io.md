@@ -133,7 +133,7 @@ Writes a single byte to w efficiently\. Guarantees a slice will not be allocated
 ```jule
 fn ReadAll(mut r: Reader)!: []byte
 ```
-Reads from r until an error or EOF and returns the data it read\. A successful call throws no error\.
+Reads from r until EOF and returns the data it read\. A successful call throws no error\. If a non\-EOF error appeared, throws it\.
 
 ## ReadAtLeast
 ```jule
