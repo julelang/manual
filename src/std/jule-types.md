@@ -26,9 +26,7 @@
 [fn IsSigNum\(k: string\): bool](#issignum)\
 [fn MinI\(mut k: string\): i64](#mini)\
 [fn MaxI\(mut k: string\): i64](#maxi)\
-[fn MaxU\(mut k: string\): u64](#maxu)\
-[fn Min\(mut k: string\): f64](#min)\
-[fn Max\(mut k: string\): f64](#max)
+[fn MaxU\(mut k: string\): u64](#maxu)
 
 ## Variables
 
@@ -262,17 +260,5 @@ Returns minimum value of signed integer kinds\. Panics if kind is invalid\.
 fn MaxU(mut k: string): u64
 ```
 Returns maximum value of unsigned integer kinds\. Panics if kind is invalid\.
-
-## Min
-```jule
-fn Min(mut k: string): f64
-```
-Returns minimum value of signed/unsigned integer and floating\-point kinds\. Panics if kind is invalid\.
-
-## Max
-```jule
-fn Max(mut k: string): f64
-```
-Returns maximum value of signed/unsigned integer and floating\-point kinds\. Panics if kind is invalid\.
 
 :::
