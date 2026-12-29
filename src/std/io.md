@@ -139,13 +139,13 @@ Reads from r until EOF and returns the data it read\. A successful call throws n
 ```jule
 fn ReadAtLeast(mut r: Reader, mut buf: []byte, min: int)!: (n: int)
 ```
-Reads from r into buf until it has read at least min bytes\. It returns the number of bytes copied and an error if fewer bytes were read\. The error is EOF only if no bytes were read\. If an EOF happens after reading fewer than min bytes, error is ErrUnexpectedEOF\. If min is greater than the length of buf, error is ErrShortBuffer\. On return, n &gt;= min if and only if err == nil\. If r returns an error having read at least min bytes, the error is dropped\.
+Reads from r into buf until it has read at least min bytes\. It returns the number of bytes copied on success\. Otherwise, it throws an error\. The error is EOF only if no bytes were read\. If an EOF happens after reading fewer than min bytes, error is ErrUnexpectedEOF\. If min is greater than the length of buf, error is ErrShortBuffer\. On return, n &gt;= min if no error is thrown\.
 
 ## ReadFull
 ```jule
 fn ReadFull(mut r: Reader, mut buf: []byte)!: (n: int)
 ```
-Reads exactly len\(buf\) bytes from r into buf\. It returns the number of bytes copied and an error if fewer bytes were read\. The error is EOF only if no bytes were read\. If an EOF happens after reading some but not all the bytes, error is ErrUnexpectedEOF\. On return, n == len\(buf\) if and only if err == nil\. If r returns an error having read at least len\(buf\) bytes, the error is dropped\.
+Reads exactly len\(buf\) bytes from r into buf\. It returns the number of bytes copied on success\. Otherwise, it throws an error\. The error is EOF only if no bytes were read\. If an EOF happens after reading some but not all the bytes, error is ErrUnexpectedEOF\. On return, n == len\(buf\) if no error is thrown\.
 
 ## MultiReader
 ```jule
@@ -201,7 +201,7 @@ trait ByteReader {
 ```
 Implements the basic ReadByte method\.
 
-It should read byte and return one for n without throwing error if success\. It should throw io:EOF for EOF\. If read failed, should throw error\.
+It should read byte and return one for n without throwing error if success\. It should throw io::EOF for EOF\. If read failed, should throw error\.
 
 The ReadByte method mutable because of same reasons of the \`Reader\` trait\.
 
@@ -238,7 +238,7 @@ trait RuneReader {
 ```
 Implements the basic ReadRune method\.
 
-It reads a single encoded Unicode character and returns the rune and its size in bytes\. It should throw io:EOF for EOF\.
+It reads a single encoded Unicode character and returns the rune and its size in bytes\. It should throw io::EOF for EOF\.
 
 The ReadRune method mutable because of same reasons of the \`Reader\` trait\.
 
@@ -295,7 +295,7 @@ It reads len\(p\) bytes into p starting at offset off in the underlying input so
 
 Even if n &lt; len\(p\), it may use all of p as scratch space during the call\. If some data is available but not len\(p\) bytes, it blocks until either all the data is available or an error occurs\. In this respect ReadAt is different from Read\.
 
-It should throw io:EOF for EOF\.
+It should throw io::EOF for EOF\.
 
 If it is reading from an input source with a seek offset, it should not affect nor be affected by the underlying seek offset\.
 
@@ -314,8 +314,6 @@ trait ReaderFrom {
 The trait that wraps the basic ReadFrom method\.
 
 It reads data from r until EOF or error\. The return value n is the number of bytes read\. Any error encountered during the read is also forwarded\.
-
-It should throw io:EOF for EOF\.
 
 ## WriterTo
 ```jule
