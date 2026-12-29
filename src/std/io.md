@@ -103,19 +103,19 @@ Returns a \[ReadCloser\] with a no\-op Close method wrapping the provided \[Read
 ```jule
 fn CopyN(mut dst: Writer, mut src: Reader, n: i64)!: (written: i64)
 ```
-Copies n bytes \(or until an error\) from src to dst\. It returns the number of bytes copied and throws the earliest error encountered while copying\. On return, written == n if and only if no error\.
+Copies exactly n bytes from src to dst\. It returns the number of bytes copied \(which is always n\) on success\. Otherwise, it throws the earliest error encountered while copying\. If written &lt; n, throws ErrUnexpectedEOF\.
 
 ## Copy
 ```jule
 fn Copy(mut dst: Writer, mut src: Reader)!: (written: i64)
 ```
-Copies from src to dst until either EOF is reached on src or an error occurs\. It returns the number of bytes copied, if any\. Otherwise, if throws the error, if any\.
+Copies from src to dst until either EOF is reached on src or an error occurs\. It returns the number of bytes copied on success\. Otherwise, it throws the error\.
 
 ## CopyBuffer
 ```jule
 fn CopyBuffer(mut dst: Writer, mut src: Reader, mut buf: []byte)!: (written: i64)
 ```
-Identical to Copy except that it stages through the provided buffer \(if one is required\) rather than allocating a temporary one\. If buf is nil, one is allocated; otherwise if it has zero length, it panics\.
+Identical to Copy except that it stages through the provided buffer rather than allocating a temporary one\. If buf is nil, one is allocated\. Otherwise if it has zero length, it panics\.
 
 ## WriteString
 ```jule
@@ -151,7 +151,7 @@ Reads exactly len\(buf\) bytes from r into buf\. It returns the number of bytes 
 ```jule
 fn MultiReader(mut readers: ...Reader): Reader
 ```
-Returns a Reader that&#39;s the logical concatenation of the provided input readers\. They&#39;re read sequentially\. Once all inputs have throw EOF, Read will throw EOF\.  If any of the readers return a non\-nil, non\-EOF error, Read will return that error\.
+Returns a Reader that&#39;s the logical concatenation of the provided input readers\. They&#39;re read sequentially\. Once all inputs have thrown EOF, Read will throw EOF\. If any of the readers throws a non\-EOF error, Read will throw that error\.
 
 ## Reader
 ```jule
