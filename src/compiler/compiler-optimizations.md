@@ -56,7 +56,6 @@ Enables special optimizations for copy operations.\
 It reduces copying operations whenever possible.
 
 - Once proven safe, it reduces the cost of copying in range iterations. Having immutability is very effective to have this optimization.
-- Refers to data instead of copying when using lvalue in match statements.
 
 ---
 
