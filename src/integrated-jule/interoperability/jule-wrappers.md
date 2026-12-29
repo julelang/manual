@@ -71,8 +71,8 @@ A simple `Person` struct definition is given above. Let's develop a wrapper for 
 
 Our Jule code:
 ```jule
-use "std/integ"
 use "std/integ/c"
+use "std/sys"
 
 #typedef
 extern struct Person {
@@ -88,18 +88,18 @@ impl Person {
 	fn new(name: string, surname: string): Person {
 		return Person{
 			buffer: extern.Person{
-				name: unsafe { (*c::Char)(&name[0]) },
+				name:    unsafe { (*c::Char)(&name[0]) },
 				surname: unsafe { (*c::Char)(&surname[0]) },
 			},
 		}
 	}
 
 	fn name(*self): string {
-		return unsafe { integ::BytePtrToStr((*byte)(self.buffer.name)) }
+		return unsafe { sys::BytePtrToString((*byte)(self.buffer.name)) }
 	}
 
 	fn surname(*self): string {
-		return unsafe { integ::BytePtrToStr((*byte)(self.buffer.surname)) }
+		return unsafe { sys::BytePtrToString((*byte)(self.buffer.surname)) }
 	}
 
 	fn getFullName(*self): string {

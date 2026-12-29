@@ -12,6 +12,11 @@ This packages includes some built-in powered functions:
 ## Index
 
 [fn NewTimeval\(sec: i64, usec: i64, mut &amp;out: \*Timeval\): bool](#newtimeval)\
+[fn UTF16FromString\(mut s: string\): \[\]u16](#utf16fromstring)\
+[fn UTF16ToString\(s: \[\]u16\): string](#utf16tostring)\
+[fn UTF16PtrToString\(s: \*u16\): string](#utf16ptrtostring)\
+[fn BytePtrToString\(s: \*byte\): string](#byteptrtostring)\
+[fn ByteSliceFromString\(s: string\): \[\]byte](#byteslicefromstring)
 [type Errno](#errno)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn Str\(\*self\): str](#str)\
 [type Signal](#signal)\
@@ -24,6 +29,37 @@ This packages includes some built-in powered functions:
 fn NewTimeval(sec: i64, usec: i64, mut &out: *Timeval): bool
 ```
 Creates new Timeval by sec and usec\. Sets fields of the out\. Reports whether sec and usec have valid range\. If sec or usec have invalid range, out will not be mutated\.
+
+## UTF16FromString
+```jule
+fn UTF16FromString(mut s: string): []u16
+```
+Returns the UTF\-16 encoding of the UTF\-8 string s, with a terminating NUL added\. If s contains a NUL byte at any location, it throws EINVAL\. Unpaired surrogates are encoded using WTF-8\.
+
+## UTF16ToString
+```jule
+fn UTF16ToString(s: []u16): string
+```
+Returns the UTF\-8 encoding of the UTF\-16 sequence s, with a terminating NUL removed\. Returns empty string if s is nil\.
+
+## UTF16PtrToString
+```jule
+fn UTF16PtrToString(s: *u16): string
+```
+Returns the UTF\-8 encoding of the UTF\-16 sequence s in \*u16 form, with a terminating NUL removed\. Returns empty string if s is nil\.
+
+## BytePtrToString
+```jule
+#disable boundary
+fn BytePtrToString(s: *byte): string
+```
+Returns the string of s, with a terminating NUL removed\. Returns empty string if pointer is nil\.
+
+## BytesFromString
+```jule
+fn ByteSliceFromString(s: string): []byte
+```
+Returns s as NUL terminated byte slice which is able to be used safely as NUL terminated string pointer\.  If s contains a NUL byte at any location, it throws EINVAL\.
 
 ## Errno
 ```jule
