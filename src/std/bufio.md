@@ -14,7 +14,7 @@
 &nbsp;&nbsp;&nbsp;&nbsp;[fn New\(mut rd: io::Reader\): &amp;Reader](#new)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn Size\(\*self\): int](#size)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn Reset\(mut \*self, mut r: io::Reader\)](#reset)\
-&nbsp;&nbsp;&nbsp;&nbsp;[fn Peek\(mut \*self, mut n: int\)\!: \(data: \[\]byte, full: bool, eof: bool\)](#peek)\
+&nbsp;&nbsp;&nbsp;&nbsp;[fn Peek\(mut \*self, mut n: int\)\!: \(data: \[\]byte, full: bool\)](#peek)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn Discard\(mut \*self, n: int\)\!: \(discarded: int\)](#discard)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn Read\(mut \*self, mut p: \[\]byte\)\!: \(n: int\)](#read)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn ReadByte\(mut \*self\)\!: \(byte, int\)](#readbyte)\
@@ -45,10 +45,10 @@
 [type SplitFunc](#splitfunc)\
 [struct Scanner](#scanner)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn New\(mut r: io::Reader\): &amp;Scanner](#new-2)\
+&nbsp;&nbsp;&nbsp;&nbsp;[fn Err\(\*self\): any](#err)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn Token\(mut \*self\): \[\]byte](#token)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn Text\(\*self\): string](#text)\
-&nbsp;&nbsp;&nbsp;&nbsp;[fn EOF\(\*self\): bool](#eof)\
-&nbsp;&nbsp;&nbsp;&nbsp;[fn Scan\(mut \*self\)\!: bool](#scan)\
+&nbsp;&nbsp;&nbsp;&nbsp;[fn Scan\(mut \*self\): bool](#scan)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn Split\(mut \*self, split: SplitFunc\)](#split)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn Buffer\(mut \*self, mut buf: \[\]byte, max: int\)](#buffer)
 
@@ -145,7 +145,7 @@ Discards any buffered data, resets all state, and switches the buffered reader t
 
 ### Peek
 ```jule
-fn Peek(mut *self, mut n: int)!: (data: []byte, full: bool, eof: bool)
+fn Peek(mut *self, mut n: int)!: (data: []byte, full: bool)
 ```
 Returns the next n bytes without advancing the reader\. The bytes stop being valid at the next read call\. If necessary, it will read more bytes into the buffer in order to make n bytes available\. If it reads fewer than n bytes, it throws an error explaining why the read is short\. If n is larger than Reader&#39;s buffer size, reports it with full and returns all the data in the buffer\.
 
@@ -337,9 +337,9 @@ The value is useful to stop processing early or when it is necessary to deliver 
 ```jule
 type SplitFunc: fn(mut data: []byte, atEOF: bool)!: (advance: int, token: []byte)
 ```
-The signature of the split function used to tokenize the input\. The arguments are an initial substring of the remaining unprocessed data and a flag, atEOF, that reports whether the \[Reader\] has no more data to give\. The return values are the number of bytes to advance the input and the next token to return to the user, if any\. It throws error as, if any\.
+The signature of the split function used to tokenize the input\. The arguments are an initial substring of the remaining unprocessed data and a flag, atEOF, that reports whether the \[Reader\] has no more data to give, either because it reached EOF or because it failed with an error\. The return values are the number of bytes to advance the input and the next token to return to the user, if any\. It throws error as, if any\.
 
-Any error scanning will stop and data may be lost\. A successful read should always return successfully, any error means it failed\. If that error is \[FinalToken\], scanning stops with no error\. A non\-nil token delivered with \[FinalToken\] will be the last token, and a nil token with \[FinalToken\] immediately stops the scanning\.
+Scanning stops if the function throws an error, in which case some of the input may be discarded\. The error is reported by \[Scanner\.Err\]\. If that error is \[FinalToken\], scanning stops with no error\. A non\-nil token delivered with \[FinalToken\] will be the last token, and a nil token with \[FinalToken\] immediately stops the scanning\.
 
 Otherwise, the \[Scanner\] advances the input\. If the token is not nil, the \[Scanner\] returns it to the user\. If the token is nil, the \[Scanner\] reads more data and continues scanning; if there is no more data\-\-if atEOF was true\-\-the \[Scanner\] returns\. If the data does not yet hold a complete token, for instance if it has no newline while scanning lines, a \[SplitFunc\] can return \(0, nil\) to signal the \[Scanner\] to read more data into the slice and try again with a longer slice starting at the same point in the input\.
 
@@ -355,13 +355,19 @@ struct Scanner {
 ```
 Provides a convenient interface for reading data such as a file of newline\-delimited lines of text\. Successive calls to the \[Scanner\.Scan\] method will step through the &#39;tokens&#39; of a file, skipping the bytes between the tokens\. The specification of a token is defined by a split function of type \[SplitFunc\]; the default split function breaks the input into lines with line termination stripped\. The split functions are defined in this package for scanning a file into lines, bytes, UTF\-8\-encoded runes, and space\-delimited words\. The client may instead provide a custom split function\.
 
-Scanning stops unrecoverably at EOF, the first I/O error, or a token too large to fit in the buffer\. When a scan stops, the reader may have advanced arbitrarily far past the last token\.
+Scanning stops unrecoverably at EOF, the first I/O error, or a token too large to fit in the buffer\. When a scan stops, the reader may have advanced arbitrarily far past the last token\. Programs that need more control over error handling or large tokens, or must run sequential scans on a reader, should use \[Reader\] instead\.
 
 ### New
 ```jule
 fn New(mut r: io::Reader): &Scanner
 ```
 Returns new Scanner for r with the default configuration\.
+
+### Err
+```jule
+fn Err(*self): any
+```
+Returns the first non\-EOF error that was encountered by the \[Scanner\]\. Returns nil if there is no error, or the error is \[io::EOF\]\.
 
 ### Token
 ```jule
@@ -375,17 +381,11 @@ fn Text(*self): string
 ```
 Returns the most recent token generated by a call to \[Scanner\.Scan\] as a newly allocated string holding its bytes\.
 
-### EOF
-```jule
-fn EOF(*self): bool
-```
-Reports whether scanner has reached EOF\.
-
 ### Scan
 ```jule
-fn Scan(mut *self)!: bool
+fn Scan(mut *self): bool
 ```
-Advances the \[Scanner\] to the next token, which will then be available through the \[Scanner\.Token\] or \[Scanner\.Text\] method\. It returns false when there are no more tokens, either by reaching the end of the input or an error\. After Scan returns false, without any error, it means EOF\. Any error will be forwarded\. Scan panics if the split function returns too many empty tokens without advancing the input\. This is a common error mode for scanners\.
+Advances the \[Scanner\] to the next token, which will then be available through the \[Scanner\.Token\] or \[Scanner\.Text\] method\. It returns false when there are no more tokens, either by reaching the end of the input or an error\. After Scan returns false, the \[Scanner\.Err\] method will return any error that occurred during scanning, except that if it was \[io::EOF\], \[Scanner\.Err\] will return nil\. Scan panics if the split function returns too many empty tokens without advancing the input\. This is a common error mode for scanners\.
 
 ### Split
 ```jule
