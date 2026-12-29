@@ -299,7 +299,7 @@ Returns the number of bytes that have been written into the current buffer\.
 ```jule
 fn Write(mut *self, p: []byte)!: (nn: int)
 ```
-Writes the contents of p into the buffer\. It returns the number of bytes written\. If nn &lt; len\(p\), it throws for short\-write reason\.
+Writes the contents of p into the buffer\. It returns the number of bytes written on success\. Otherwise, it throws the error encountered\.
 
 ### WriteByte
 ```jule
