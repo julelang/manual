@@ -101,7 +101,7 @@ The example above creates a pipe using the \`Pipe\` function and assigns the wri
 &nbsp;&nbsp;&nbsp;&nbsp;[fn Kill\(\*self\)\!](#kill)\
 [struct DirEntry](#direntry)\
 [struct File](#file)\
-&nbsp;&nbsp;&nbsp;&nbsp;[fn RawFD\(\*self\): u64](#rawfd)\
+&nbsp;&nbsp;&nbsp;&nbsp;[fn RawFD\(\*self\): uintptr](#rawfd)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn Write\(mut \*self, buf: \[\]byte\)\!: \(n: int\)](#write)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn WriteString\(mut \*self, s: string\)\!: \(n: int\)](#writestring)\
 &nbsp;&nbsp;&nbsp;&nbsp;[fn Read\(mut \*self, mut buf: \[\]byte\)\!: \(n: int\)](#read)\
@@ -489,7 +489,7 @@ A file descriptor is only guaranteed to exhibit blocking behavior when the progr
 
 ### RawFD
 ```jule
-fn RawFD(*self): u64
+fn RawFD(*self): uintptr
 ```
 Returns raw file\-descriptor\. Intended for low\-level use\. Just borrow, do not close or something else\.
 
