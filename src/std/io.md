@@ -163,11 +163,11 @@ Implements the basic Read method\.
 
 Reads up to len\(buf\) bytes into buf\. It returns the number of bytes read \(0 &lt;= n &lt;= len\(buf\)\)\. Even if Read returns n &lt; len\(buf\), it may use all of buf as scratch space during the call\. If some data is available but not len\(buf\) bytes, Read conventionally returns what is available instead of waiting for more\.
 
-If len\(buf\) == 0, Read should always return n == 0\. Implementations of Read are should throw io::EOF for EOF\. If len\(buf\) \!= 0 and EOF reached, should throw io::EOF to represent EOF\.
+If len\(buf\) == 0, Read should always return n == 0\. If len\(buf\) \!= 0 and EOF is reached with no bytes read, Read must throw io::EOF\. If some bytes were read before EOF, Read should return n and throw io::EOF on the subsequent call\. On a non\-EOF error, Read should throw the error immediately rather than returning a partial count \(unless the implementation documents deferring it\)\.
 
-The Read method mutable because implementation may should do mutable operations, or this method may called needed from the mutable method, which is not cannot be internally mutable\. Such a mutable behaviors should be documented by the implementation\.
+The Read method is mutable because implementations may need mutable operations, or it may be called from a mutable context without interior mutability\. Such mutable behavior should be documented by the implementation\.
 
-Implementations must not retain buf\. Errors are not standardized\. Should be documented by implementations\.
+Implementations must not retain buf\. Errors are not standardized and should be documented by implementations\.
 
 ## Writer
 ```jule
@@ -177,9 +177,9 @@ trait Writer {
 ```
 Implements the basic Write method\.
 
-Write writes len\(buf\) bytes from buf to the underlying data stream\. It returns the number of bytes written from buf \(0 &lt;= n &lt;= len\(buf\)\)\. Write must remain the slice data without any mutation after call\.
+Write writes len\(buf\) bytes from buf to the underlying data stream\. It returns the number of bytes written from buf \(0 &lt;= n &lt;= len\(buf\)\) on success\. Write must throw an error if it returns n &lt; len\(buf\) \(e\.g\., io::ErrShortWrite\)\. If an error occurs after writing some bytes, Write must still throw the error rather than returning the partial byte count\. Write must not modify the slice data, even temporarily\.
 
-Implementations must not retain buf\. Errors are not standardized\. Should be documented by implementations\.
+Implementations must not retain buf\. Errors are not standardized and should be documented by implementations\.
 
 ## StringWriter
 ```jule
