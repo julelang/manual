@@ -56,7 +56,7 @@ See more about [cross-compilation](/compiler/cross-compilation).
 `--tags <value>` \
 Declares the custom tags for the compilation. Tags will be available in the directive expressions as logical expressions to enable custom compile processes in your program or package. For example, you can define a separate implementation depending on tags mylib_stable and mylib_experimental, which may implement the stable or experimental code for the types or some of the functions.
 
-The compiler may declare some tags by default, depending on your target, current system, and other factors. This option will not filter the reserved tags, allowing you to define some of them as you wish. But in general, this leads to compile issues. For example, declaring the windows tag when compiling for darwin, may enable the windows-specific implementation, not available on darwin.
+The compiler may declare some tags by default, depending on your target, current system, and other factors. This option will not filter the reserved tags, allowing you to define some of them as you wish. But in general, this leads to compile issues. For example, declaring the windows tag when compiling for macOS, may enable the windows-specific implementation, not available on macOS.
 
 Your tags must be a valid identifier according to the Jule specification. You can declare multiple tags, separating them with spaces. You can't declare blank identifier (`_`) as tag.
 

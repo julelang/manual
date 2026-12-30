@@ -24,7 +24,7 @@ example_amd64.jule
 example_windows_amd64.jule
 ```
 ```
-example_darwin_arm64.jule
+example_macos_arm64.jule
 ```
 ```
 example_linux.jule
@@ -40,9 +40,9 @@ The `build` directive is a top directive that includes the source code file in t
 
 You can use this directive for platform specific programming or compilation specific programming such as writing tests for test compilations.
 
-### Variables
+### Tags
 
-Your variables are set automatically by your compiler. There are variables for many situations. You can also read the [variables](/compiler/directives#variables) section to get more ideas about platform specific variables.
+Your tags are set automatically by your compiler. There are tags for many situations. You can also read the [tags](/compiler/directives#tags) section to get more ideas about platform specific tags.
 
 ### Examples
 

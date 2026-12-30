@@ -12,3 +12,14 @@ julec guarantees that the code and standard library it produces will be compatib
 - `i386`
 - `amd64`
 - `arm64`
+
+## Supported Targets
+
+- `windows-amd64`
+- `windows-arm64`
+- `windows-i386`
+- `linux-amd64`
+- `linux-arm64`
+- `linux-i386`
+- `macos-amd64`
+- `macos-arm64`

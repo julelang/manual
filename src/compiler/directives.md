@@ -38,7 +38,7 @@ The syntax is simple and easy to learn. The logical and operator is `&&` and the
 
 ### Tags
 
-Here is the list of tags and their existence:
+Here is the list of default tags and their existence:
 
 - `windows`: operating system is Windows
 - `macos`: operating system is macOS

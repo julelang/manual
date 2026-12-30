@@ -17,6 +17,8 @@ Examples target commands:
 The default target is: ``--target native-native``
 :::
 
+Check out [platform support](/compiler/platform-support) documentation to see the supported operating systems and architectures for your target combination.
+
 ## Imitation
 
 Compiler will imitate your architecture as far as possible. In this imitation phase, it is expected to handle content such as platform-dependent data types such as `int` or `uint` and platform-specific source files in accordance with the target platform.
